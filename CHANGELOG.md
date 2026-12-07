@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.1 (07/12/2026)
+Data check against the latest guides and hotfixes.
+- Enchanting 225-300 now follows method.gg's updated route: Enchant Gloves - Agility, Lesser Mana Oil, then Enchant Shield - Greater Stamina.
+- Leatherworking (Fast) 225-230 now uses Rugged Armor Kit, as in Wowhead's 23/11/2026 update. The Heavy Scorpid Helm step reminds you to make 33 Cured Rugged Hide.
+- Blacksmithing (Budget): note that Coarse Grinding Stone now gives points up to 90 (hotfix, was 75).
+- Checked and unchanged: Alchemy, Engineering, Tailoring, Blacksmithing (Fast), Cooking, First Aid. Interface 16001 is still current.
+
 ## 0.11.0 (15/11/2026)
 - Budget routes for Tailoring (no elementals, essences or Loom-only patterns) and Blacksmithing (cheaper stone and bronze crafts up to 165).
 - Tip on the Fast Tailoring route: the Venomspew patterns need a Loom.

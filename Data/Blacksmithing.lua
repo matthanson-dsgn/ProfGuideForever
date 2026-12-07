@@ -84,7 +84,7 @@ ns.RegisterProfession({
           note = "Keep 16 for Runed Copper Gauntlets at 67.",
           mats = { {"Rough Stone", 2} } },
         { from = 50, to = 67, recipe = "Coarse Grinding Stone", crafts = 36, source = "Trainer",
-          note = "Keep them all: Patterned Bronze Bracers use 36.",
+          note = "Keep them all: Patterned Bronze Bracers use 36. Since the 11/11/2026 hotfix these give points up to 90 (was 75), so you can make extra if Copper Bars are short.",
           mats = { {"Coarse Stone", 2} } },
         { from = 67, to = 75, recipe = "Runed Copper Gauntlets", crafts = 8, source = "Trainer",
           mats = { {"Copper Bar", 8}, {"Rough Grinding Stone", 2} } },

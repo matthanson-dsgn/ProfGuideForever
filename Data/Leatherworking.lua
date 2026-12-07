@@ -51,9 +51,9 @@ ns.RegisterProfession({
           mats = { {"Thick Leather", 5}, {"Silken Thread", 1} } },
         { from = 210, to = 225, recipe = "Nightscape Pants", crafts = 15, source = "Trainer",
           mats = { {"Thick Leather", 14}, {"Silken Thread", 4} } },
-        { from = 225, to = 230, recipe = "Cured Rugged Hide", crafts = 6, source = "Trainer",
-          note = "Keep them. Heavy Scorpid Helm uses 33 at 270.",
-          mats = { {"Rugged Hide", 1}, {"Refined Deeprock Salt", 1} } },
+        -- Wowhead (updated 23/11/2026) now uses Rugged Armor Kit here
+        { from = 225, to = 230, recipe = "Rugged Armor Kit", crafts = 5, source = "Trainer",
+          mats = { {"Rugged Leather", 5} } },
         { from = 230, to = 240, recipe = "Nightscape Pants", crafts = 20, source = "Trainer",
           mats = { {"Thick Leather", 14}, {"Silken Thread", 4} } },
         { from = 240, to = 255, recipe = "Wicked Leather Gauntlets", crafts = 15, source = "Pattern: Leonard Porter / Werg Thickblade",
@@ -63,6 +63,7 @@ ns.RegisterProfession({
         { from = 260, to = 270, recipe = "Wicked Leather Gauntlets", crafts = 20, source = "Pattern: Leonard Porter / Werg Thickblade",
           mats = { {"Rugged Leather", 8}, {"Black Dye", 1}, {"Rune Thread", 1} } },
         { from = 270, to = 300, recipe = "Heavy Scorpid Helm", crafts = 33, source = "Pattern: Zannok Hidepiercer",
+          note = "Make 33 Cured Rugged Hide first (Rugged Hide + Refined Deeprock Salt).",
           mats = { {"Rugged Leather", 8}, {"Heavy Scorpid Scale", 12}, {"Cured Rugged Hide", 1}, {"Rune Thread", 1} } },
     },
 
