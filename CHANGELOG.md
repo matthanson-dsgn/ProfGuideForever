@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.3 (25/12/2026)
+- New Enchanting route from RankedBoost's guide (updated 19/12/2026). It has more realistic craft counts, so your shopping list won't run short. It starts with Enchant Bracer - Minor Deflect from 25 to 70.
+- Notes say when to make the Silver, Golden and Truesilver rods, and where to buy the Lesser Strength and Shield - Greater Stamina formulas.
+
 ## 0.11.2 (25/12/2026)
 - Ready for patch 1.60.2: the add-on lists interface 16002 as well as 16001, so it won't show as "out of date" when that patch goes live.
 - Data check: no guide or hotfix since 07/12/2026 changes any route.
