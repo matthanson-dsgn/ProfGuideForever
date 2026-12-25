@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.2 (25/12/2026)
+- Ready for patch 1.60.2: the add-on lists interface 16002 as well as 16001, so it won't show as "out of date" when that patch goes live.
+- Data check: no guide or hotfix since 07/12/2026 changes any route.
+
 ## 0.11.1 (07/12/2026)
 Data check against the latest guides and hotfixes.
 - Enchanting 225-300 now follows method.gg's updated route: Enchant Gloves - Agility, Lesser Mana Oil, then Enchant Shield - Greater Stamina.
