@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.4 (29/12/2026)
+- The guide stays hidden when you open a profession you've already levelled to 300, so it's out of the way. Professions you're still levelling open the guide as before.
+- You can still open a finished profession's guide yourself with /pg or the minimap button.
+
 ## 0.11.3 (25/12/2026)
 - New Enchanting route from RankedBoost's guide (updated 19/12/2026). It has more realistic craft counts, so your shopping list won't run short. It starts with Enchant Bracer - Minor Deflect from 25 to 70.
 - Notes say when to make the Silver, Golden and Truesilver rods, and where to buy the Lesser Strength and Shield - Greater Stamina formulas.

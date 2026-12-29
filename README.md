@@ -21,7 +21,7 @@ An in-game profession levelling guide for **World of Warcraft: Forever**. Stop t
 ## Professions
 All crafting professions from 1 to 300: Alchemy, Blacksmithing, Enchanting, Engineering, Leatherworking and Tailoring, plus Cooking and First Aid. Gathering guides for Mining, Herbalism, Skinning and Fishing show the best zones at each skill level.
 
-The guide shows whichever profession window you open, and snaps beside it. Opened on its own, it shows the last profession you viewed.
+The guide shows whichever profession window you open, and snaps beside it. It stays hidden for professions you've already levelled to 300. Opened on its own, it shows the last profession you viewed.
 
 ## Fast or Budget
 Leatherworking, Tailoring and Blacksmithing have two routes. Switch between them with the **Fast | Budget** toggle on the panel:

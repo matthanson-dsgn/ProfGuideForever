@@ -29,9 +29,30 @@ local function OpenProfessionName()
     end
 end
 
+-- True when you've reached the end of this profession's route (300),
+-- so there's nothing left to level and the guide can stay out of the way.
+local function IsMaxed(name)
+    local def = ns.Professions[name]
+    if not def then return false end
+    -- The route's last step tells us where it ends (300 for every route).
+    local steps = def.steps or {}
+    local last = steps[#steps]
+    local routeEnd = (last and last.to) or 300
+
+    -- Your skill: the professions list first, then the open window itself.
+    local rank = ns.GetSkill and ns.GetSkill(def)
+    if not rank and C_TradeSkillUI and C_TradeSkillUI.GetBaseProfessionInfo then
+        local ok, base = pcall(C_TradeSkillUI.GetBaseProfessionInfo)
+        if ok and base and base.professionName == name then rank = base.skillLevel end
+    end
+    return rank ~= nil and rank >= routeEnd
+end
+Dock.IsMaxed = IsMaxed
+
 function Dock.Undock()
     if not Dock.active then return end
     Dock.active = false
+    Dock.maxedHidden = nil
     local f = ns.UI and ns.UI.frame
     if not f then return end
     ns.UI:RestorePosition()
@@ -55,6 +76,20 @@ function Dock.DockNow()
     if not (name and ns.Professions[name]) then
         ui.frame:Hide()
         return
+    end
+
+    -- A profession you've finished (300): stay hidden so it's out of the
+    -- way. If you open the guide yourself (/pg or the minimap button)
+    -- while this window is open, we leave it open.
+    if IsMaxed(name) then
+        if Dock.maxedHidden ~= name then
+            Dock.maxedHidden = name
+            ui.frame:Hide()
+            return
+        end
+        if not ui.frame:IsShown() then return end
+    else
+        Dock.maxedHidden = nil
     end
 
     -- Switch to the profession you just opened.
