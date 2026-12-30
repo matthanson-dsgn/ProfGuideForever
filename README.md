@@ -13,6 +13,8 @@ An in-game profession levelling guide for **World of Warcraft: Forever**. Stop t
 - Snaps beside your profession window and shows each recipe's skill-up colour.
 - Auction House prices and a total cost to 300 if you use TSM or Auctionator.
 - Characters tab: all your characters' professions and skills.
+- What's next at 300: useful recipes to learn once you've finished, and where to get them.
+- Crafting station badges: see when a step needs an Anvil, Forge or other station.
 - "Step complete!" pop-up when you finish a step.
 - Settings page in Options > AddOns.
 - "Open recipe" jumps straight to the step's recipe in your profession window.

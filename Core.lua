@@ -101,6 +101,7 @@ local function InitDB()
     db.roster  = db.roster or {}    -- character -> class, level, professions (Characters tab)
     db.prices  = db.prices or {}    -- item name -> vendor price per item (copper), seen at a vendor
     db.difficulty = db.difficulty or {} -- character -> recipe -> { colour, skill when seen }
+    db.stations = db.stations or {} -- recipe name -> crafting stations it needs (Anvil, Forge...)
     if db.dock == nil then db.dock = true end -- snap beside the profession window
     if db.toast == nil then db.toast = true end           -- "Step complete!" pop-up
     if db.toastSound == nil then db.toastSound = true end -- ...with a sound
@@ -293,7 +294,44 @@ local function RouteRecipeNames()
     for _, prof in pairs(ns.Professions) do
         for name in pairs(prof.allRecipes) do set[name] = true end
     end
+    -- Also the "What's next at 300" recipes, so we can tick off the ones
+    -- you've learned. Groups (like tier sets) aren't single recipes.
+    for _, list in pairs(ns.Endgame or {}) do
+        for _, e in ipairs(list) do
+            if not e.group then set[e.recipe] = true end
+        end
+    end
     return set
+end
+
+-- ---------- Crafting stations (Anvil, Forge, Loom...) ----------
+-- Which stations a recipe needs is saved, so it shows even before you
+-- open the profession window. Whether you're standing next to one is
+-- only known from the latest scan (this session), so it isn't saved.
+ns.stationsNear = {}
+
+local function RememberStations(recipe, list)
+    local names, allMet = {}, true
+    for _, r in ipairs(list) do
+        table.insert(names, r.name)
+        if not r.met then allMet = false end
+    end
+    if #names > 0 then
+        ProfGuideForeverDB.stations[recipe] = names
+        ns.stationsNear[recipe] = allMet
+    else
+        -- Needs nothing special: forget anything saved before.
+        ProfGuideForeverDB.stations[recipe] = nil
+        ns.stationsNear[recipe] = nil
+    end
+end
+
+-- The stations a recipe needs, and whether you're near them right now
+-- (true / false, or nil if we don't know yet).
+function ns.RecipeStations(recipe)
+    local names = ProfGuideForeverDB and ProfGuideForeverDB.stations[recipe]
+    if not names or #names == 0 then return nil end
+    return names, ns.stationsNear[recipe]
 end
 
 -- Notes from the last scan, shown by /pg check to help fix problems.
@@ -338,6 +376,11 @@ local function ScanModern()
             ProfGuideForeverDB.recipeIDs[info.name] = recipeID
             if info.relativeDifficulty ~= nil then
                 RememberDifficulty(info.name, DIFFICULTY_BY_NUMBER[info.relativeDifficulty], skillNow)
+            end
+            -- Crafting stations it needs, e.g. { name = "Anvil", met = true }.
+            if T.GetRecipeRequirements then
+                local ok, reqs = pcall(T.GetRecipeRequirements, recipeID)
+                if ok and type(reqs) == "table" then RememberStations(info.name, reqs) end
             end
             local schematic = T.GetRecipeSchematic(recipeID, false)
             local mats, complete = {}, true
@@ -393,6 +436,14 @@ local function ScanClassic()
                 local known = CharTable("known")
                 if known then known[name] = true end -- this window only lists learned recipes
                 RememberDifficulty(name, kind, skillNow) -- kind is "optimal", "medium", "easy" or "trivial"
+                -- Tools and stations: name1, have1, name2, have2...
+                if GetTradeSkillTools then
+                    local tools, packed = {}, { GetTradeSkillTools(i) }
+                    for t = 1, #packed, 2 do
+                        if packed[t] then table.insert(tools, { name = packed[t], met = packed[t + 1] and true or false }) end
+                    end
+                    RememberStations(name, tools)
+                end
                 local mats, complete = {}, true
                 for j = 1, (GetTradeSkillNumReagents(i) or 0) do
                     local reagentName, _, amount = GetTradeSkillReagentInfo(i, j)

@@ -132,12 +132,29 @@ function UI:GetRow(i)
     -- Zone rows open the map when clicked.
     r:SetScript("OnMouseUp", function(row)
         if row.kind == "zone" then ns.Finder.OpenMap({ mapID = row.mapID }) end
+        if row.kind == "endgame" and row.known then ns.OpenRecipe(Prof(), { recipe = row.label }) end
     end)
     r:SetScript("OnEnter", function(row)
         GameTooltip:SetOwner(row, "ANCHOR_LEFT")
         if row.kind == "zone" then
             GameTooltip:AddLine(row.label, 1, 0.82, 0)
             GameTooltip:AddLine("Click to open the map.", 1, 1, 1)
+            GameTooltip:Show()
+            return
+        elseif row.kind == "endgame" then
+            local e, faction = row.entry, UnitFactionGroup("player")
+            GameTooltip:AddLine(e.recipe, 1, 0.82, 0)
+            GameTooltip:AddLine("Needs skill " .. e.skill, 1, 1, 1)
+            local where = e.where[faction] or e.where.Both
+            if where then GameTooltip:AddLine("Where: " .. where, 1, 1, 1, true) end
+            local rep = e.rep and (e.rep[faction] or e.rep.Both)
+            if rep then GameTooltip:AddLine("Reputation: " .. rep, 1, 1, 1, true) end
+            if e.note then GameTooltip:AddLine(e.note, 0.62, 0.62, 0.62, true) end
+            if row.known then
+                GameTooltip:AddLine("Learned. Click to open it.", 0.4, 0.85, 0.47)
+            elseif row.known == false then
+                GameTooltip:AddLine("Not learned yet.", 1, 0.48, 0.42)
+            end
             GameTooltip:Show()
             return
         elseif row.kind == "char" then
@@ -289,6 +306,7 @@ function UI:FillList(label, entries, y)
         r:ClearAllPoints()
         r:SetPoint("TOPLEFT", box, "TOPLEFT", BOX_PAD + (e.indent or 0), rowsTop - (i - 1) * ROW_H)
         r.kind, r.label, r.mapID, r.seen = e.kind, e.label or e.text, e.mapID, e.seen
+        r.entry, r.known = e.entry, e.known
         r.itemName, r.crafted = nil, false
         r.icon:SetTexture(e.icon)
         r.slot:SetShown(e.kind ~= "charprof")
@@ -309,6 +327,14 @@ function UI:FillList(label, entries, y)
     box:SetHeight(height)
     box:Show()
     return y - height
+end
+
+-- True when you've reached the end of the route (300) and we have a
+-- "What's next at 300" list for this profession.
+function UI:IsFinished(prof, skill)
+    local last = prof.steps[#prof.steps]
+    return skill ~= nil and last ~= nil and skill >= last.to
+        and ns.Endgame ~= nil and ns.Endgame[prof.name] ~= nil
 end
 
 -- ---------- Building the panel (runs once) ----------
@@ -542,8 +568,17 @@ function UI:Build()
     end
     local function Browse(delta)
         local prof = Prof()
-        local index = (ns.state.viewIndex or ns.CurrentStepIndex(prof, (ns.GetSkill(prof)))) + delta
-        ns.state.viewIndex = math.max(1, math.min(#prof.steps, index))
+        local skill = ns.GetSkill(prof)
+        -- From the "What's next" view, Prev goes to the route's last step.
+        local base = ns.state.viewIndex
+            or (UI.showingEndgame and #prof.steps + 1)
+            or ns.CurrentStepIndex(prof, skill)
+        local index = base + delta
+        if index > #prof.steps and UI:IsFinished(prof, skill) then
+            ns.state.viewIndex = nil -- back to "What's next"
+        else
+            ns.state.viewIndex = math.max(1, math.min(#prof.steps, index))
+        end
         UI:Refresh()
     end
     self.prevBtn = MakeButton("< Prev", 80, function() Browse(-1) end)
@@ -674,6 +709,7 @@ local function HideContent(self)
     self.trainerBtn:Hide(); self.openBtn:Hide(); self.learnBadge:Hide(); self.box:Hide(); self.empty:Hide()
     self.prevBtn:Hide(); self.nextBtn:Hide(); self.currentBtn:Hide(); self.summary:Hide()
     for _, r in ipairs(self.rows) do r:Hide() end
+    self.showingEndgame = false
 end
 
 function UI:Draw()
@@ -739,6 +775,8 @@ function UI:Draw()
         y = self:DrawGatheringStep(prof, skill, maxSkill, current, y)
     elseif not onStep and prof.gathering then
         y = self:FillList("Gathering professions don't need materials. Just head to the zones on the This step tab.", {}, y)
+    elseif onStep and ns.state.viewIndex == nil and self:IsFinished(prof, skill) then
+        y = self:DrawEndgame(prof, y)
     elseif onStep then
         -- Clamp, in case you browsed a longer route or profession.
         local index = math.min(ns.state.viewIndex or current, #prof.steps)
@@ -779,6 +817,19 @@ function UI:Draw()
             local text = "|cff" .. diff.hex .. diff.label .. "|r: " .. diff.help
             if diffSkill and skill and diffSkill ~= skill then text = text .. " (at " .. diffSkill .. ")" end
             table.insert(status, text)
+        end
+        -- Crafting stations (Anvil, Forge, Loom...): red when you're not
+        -- next to one, green when you are, gold if we don't know yet.
+        local stations, near = ns.RecipeStations(step.recipe)
+        if stations then
+            local text = table.concat(stations, ", ")
+            if near == false then
+                table.insert(status, "|cffff7a6bNeeds: " .. text .. "|r  (not nearby)")
+            elseif near == true then
+                table.insert(status, "|cff66d977Needs: " .. text .. "|r  (nearby)")
+            else
+                table.insert(status, "|cffffd100Needs:|r " .. text)
+            end
         end
         if #status > 0 then meta = meta .. "\n" .. table.concat(status, "\n") end
         Place(self.meta, y); self.meta:SetText(meta)
@@ -830,8 +881,9 @@ function UI:Draw()
 
         self.prevBtn:Show(); self.nextBtn:Show(); self.currentBtn:Show()
         self.prevBtn:SetEnabled(index > 1)
-        self.nextBtn:SetEnabled(index < #prof.steps)
-        self.currentBtn:SetEnabled(index ~= current)
+        -- Past the last step, Next shows "What's next at 300".
+        self.nextBtn:SetEnabled(index < #prof.steps or self:IsFinished(prof, skill))
+        self.currentBtn:SetEnabled(index ~= current or self:IsFinished(prof, skill))
     else
         local list = ns.ShoppingList(prof, skill)
         local MAX_ROWS = 15
@@ -904,6 +956,56 @@ function UI:DrawCharacters(y)
     end
     local label = (#keys > 0) and "Your characters:" or "Log in on each character once to see them here."
     y = self:FillList(label, entries, y)
+    return y
+end
+
+-- "What's next at 300": useful recipes to learn once you've finished
+-- the route, with where to get them. Learned ones get a tick.
+function UI:DrawEndgame(prof, y)
+    self.showingEndgame = true
+    local faction = UnitFactionGroup("player")
+
+    Place(self.eyebrow, y); self.eyebrow:SetText("ROUTE COMPLETE   SKILL 300")
+    y = y - self.eyebrow:GetStringHeight() - GAP_ABOVE_RECIPE
+
+    Place(self.recipe, y); self.recipe:SetText("What's next at 300")
+    y = y - self.recipe:GetStringHeight() - 8
+
+    -- Build the rows: not learned first, then learned, keeping the
+    -- data's order (best first) within each.
+    local todo, done, anyFavor = {}, {}, false
+    for _, e in ipairs(ns.Endgame[prof.name]) do
+        local known = (not e.group) and ns.IsKnown(e.recipe) or nil
+        if e.cost:find("Favor") then anyFavor = true end
+        local row = {
+            kind = "endgame", entry = e, known = known, label = e.recipe,
+            icon = prof.icon, text = e.recipe .. (e.group and "  |cff9d9d9d(several)|r" or ""),
+            right = e.cost, check = (known == true),
+            rightColor = (known == true) and COLOR_OK or COLOR_MUTED,
+        }
+        table.insert(known and done or todo, row)
+    end
+    for _, row in ipairs(done) do table.insert(todo, row) end
+
+    local meta = "Useful recipes to learn now that you've finished levelling. Hover one to see where to get it."
+    if #done > 0 then meta = meta .. " Click a learned one to open it." end
+    if anyFavor and ns.EndgameCamps and ns.EndgameCamps[faction] then
+        meta = meta .. "\n\n|cffffd100Merchant's Favor recipes:|r " .. ns.EndgameCamps[faction]
+    end
+    Place(self.meta, y); self.meta:SetText(meta)
+    self.meta:SetTextColor(unpack(COLOR_MUTED))
+    y = y - self.meta:GetStringHeight() - GAP_BELOW_RECIPE
+
+    local label = "Recipes to look for:"
+    if #done > 0 then label = "Recipes to look for (" .. #done .. " learned):" end
+    y = self:FillList(label, todo, y)
+
+    Place(self.note, y - 2)
+    self.note:SetText("|cff9d9d9dFrom community guides, December 2026. Vendors and prices can change with patches.|r")
+    y = y - 2 - self.note:GetStringHeight() - 4
+
+    -- Prev takes you back through the route you finished.
+    self.prevBtn:Show(); self.prevBtn:SetEnabled(true)
     return y
 end
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0 (30/12/2026)
+- New "What's next at 300" view. Open a finished profession's guide (/pg or the minimap button) to see useful recipes to learn at 300 and where to get them: Merchant's Favor recipes at your faction's supply camp, tier set recipes from Aisarra Nightmeadow, and rare drops. Recipes you've learned get a tick.
+- Crafting station badges. Steps that need an Anvil, Forge or other station now say so, in red when you're not next to one and green when you are. The add-on learns this from your profession window.
+
 ## 0.11.4 (29/12/2026)
 - The guide stays hidden when you open a profession you've already levelled to 300, so it's out of the way. Professions you're still levelling open the guide as before.
 - You can still open a finished profession's guide yourself with /pg or the minimap button.

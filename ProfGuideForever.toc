@@ -2,7 +2,7 @@
 ## Title: ProfGuide Forever
 ## Notes: In-game profession levelling guide with a live shopping list.
 ## Author: Matt
-## Version: 0.11.4
+## Version: 0.12.0
 ## SavedVariables: ProfGuideForeverDB
 ## IconTexture: Interface\AddOns\ProfGuideForever\Media\MinimapIcon
 ## AddonCompartmentFunc: ProfGuideForever_OnAddonCompartmentClick
@@ -21,6 +21,7 @@ Data\FirstAid.lua
 Data\Gathering.lua
 Data\Trainers.lua
 Data\VendorPrices.lua
+Data\Endgame.lua
 Finder.lua
 UI.lua
 Welcome.lua
